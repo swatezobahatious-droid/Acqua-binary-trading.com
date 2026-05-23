@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Trading Platform</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      background: #0f172a;
+      font-family: Arial;
+      color: white;
+    }
+
+    header {
+      text-align: center;
+      padding: 15px;
+      background: #111827;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .container {
+      width: 95%;
+      margin: auto;
+    }
+
+    .chart-box {
+      background: #111827;
+      margin-top: 20px;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .buttons {
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    button {
+      padding: 12px 25px;
+      margin: 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .buy { background: #16a34a; color: white; }
+    .sell { background: #dc2626; color: white; }
+
+    /* Popup */
+    .popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .popup-box {
+      background: #1f2937;
+      padding: 20px;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;
+    }
+
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: none;
+    }
+
+    .confirm {
+      background: #3b82f6;
+      color: white;
+      width: 100%;
+    }
+
+    .message {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>LIVE TRADING PLATFORM</header>
+
+<div class="container">
+
+  <div class="chart-box">
+    <canvas id="chart"></canvas>
+  </div>
+
+  <div class="buttons">
+    <button class="buy" onclick="openTrade('BUY')">BUY</button>
+    <button class="sell" onclick="openTrade('SELL')">SELL</button>
+  </div>
+
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+  <div class="popup-box">
+    <h3 id="tradeTitle">Trade</h3>
+
+    <input type="number" id="amount" placeholder="Enter amount">
+
+    <button class="confirm" onclick="confirmTrade()">CONFIRM</button>
+
+    <div class="message" id="message"></div>
+
+    <br>
+    <button onclick="closePopup()" style="background:#6b7280;color:white;">Close</button>
+  </div>
+</div>
+
+<script>
+  // ---------- LIVE CHART ----------
+  const ctx = document.getElementById("chart").getContext("2d");
+
+  let data = Array.from({length: 20}, () => 100 + Math.random() * 10);
+
+  const chart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: data.map((_, i) => i),
+      datasets: [{
+        label: "Price",
+        data: data,
+        borderColor: "#22c55e",
+        tension: 0.4,
+        pointRadius: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      animation: false,
+      scales: {
+        x: { display: false },
+        y: { display: true }
+      }
+    }
+  });
+
+  // LIVE MOVEMENT
+  setInterval(() => {
+    let last = data[data.length - 1];
+
+    let change = (Math.random() - 0.5) * 2;
+    let newPrice = last + change;
+
+    data.push(newPrice);
+    data.shift();
+
+    chart.data.datasets[0].data = data;
+    chart.update();
+  }, 700);
+
+  // ---------- TRADE SYSTEM ----------
+  let tradeType = "";
+
+  function openTrade(type) {
+    tradeType = type;
+    document.getElementById("popup").style.display = "flex";
+    document.getElementById("tradeTitle").innerText = type + " ORDER";
+    document.getElementById("message").innerText = "";
+  }
+
+  function closePopup() {
+    document.getElementById("popup").style.display = "none";
+  }
+
+  function confirmTrade() {
+    let amount = document.getElementById("amount").value;
+
+    if (!amount || amount <= 0) {
+      document.getElementById("message").style.color = "red";
+      document.getElementById("message").innerText = "Enter valid amount!";
+      return;
+    }
+
+    document.getElementById("message").style.color = "#22c55e";
+    document.getElementById("message").innerText =
+      tradeType + " order placed with $" + amount;
+
+    // visual reaction on chart
+    document.querySelector(".chart-box").style.border = "2px solid #22c55e";
+
+    setTimeout(() => {
+      document.querySelector(".chart-box").style.border = "none";
+    }, 800);
+  }
+</script>
+
+</body>
+</html>
